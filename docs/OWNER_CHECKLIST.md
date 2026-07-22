@@ -2,18 +2,13 @@
 
 Everything that can be completed without the owner's identity, accounts, contracts or payment details is automated in this repository. Complete the following in order.
 
-## 1. Connect GitHub to Codex
+## 1. GitHub publication — complete
 
-1. In Codex, open **Settings > Connectors > GitHub**.
-2. Select **Connect** and authorize the GitHub account that should own the portfolio.
-3. Give the GitHub app access to a repository named `northstar-investment-intelligence`, or create an empty repository with that name first.
-4. Return to this task and write: `GitHub autorizado`.
+The repository is public at https://github.com/Luchobent/northstar-investment-intelligence and its quality workflow passes on `main`.
 
-Do not add a README, license or `.gitignore` when creating the empty repository; this project already contains them.
+## 2. Portfolio visibility — complete
 
-## 2. Choose public visibility
-
-Review the repository once while it is private. Then change **Settings > General > Danger Zone > Change repository visibility** to public. The current license permits portfolio review but does not grant reuse. Replace `LICENSE` with MIT later only if open-source reuse is intentional.
+The repository and recruiter-facing product surfaces are public. Identity-owned workspaces remain protected with ChatGPT sign-in. The current license permits portfolio review but does not grant reuse. Replace `LICENSE` with MIT later only if open-source reuse is intentional.
 
 ## 3. Replace identity placeholders
 
