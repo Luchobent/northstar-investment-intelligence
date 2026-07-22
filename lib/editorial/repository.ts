@@ -1,0 +1,44 @@
+import { and, asc, desc, eq, gte, isNull, lte, or } from "drizzle-orm";
+import { getDb } from "../../db";
+import { articles, jobs, usageLedger } from "../../db/schema";
+
+export interface ArticleDraftInput {
+  id: string; slug: string; language: "en" | "es"; section: "markets" | "companies" | "macro" | "crypto" | "miami";
+  title: string; dek: string; body: string; signal: "bullish" | "constructive" | "neutral" | "selective" | "cautious" | "bearish";
+  confidence: number; horizon: "intraday" | "weeks" | "months" | "years"; model?: string; promptVersion?: string; generationCostMicros?: number;
+}
+
+export async function saveArticleDraft(input: ArticleDraftInput, now = new Date()) {
+  if (input.confidence < 0 || input.confidence > 100) throw new RangeError("confidence must be between 0 and 100");
+  return getDb().insert(articles).values({ ...input, status: "draft", generationCostMicros: input.generationCostMicros ?? 0, createdAt: now, updatedAt: now }).onConflictDoUpdate({
+    target: [articles.slug, articles.language],
+    set: { title: input.title, dek: input.dek, body: input.body, signal: input.signal, confidence: input.confidence, horizon: input.horizon, model: input.model, promptVersion: input.promptVersion, generationCostMicros: input.generationCostMicros ?? 0, status: "draft", updatedAt: now },
+  }).returning();
+}
+
+export async function listPublishedArticles(limit = 20) {
+  return getDb().select().from(articles).where(eq(articles.status, "published")).orderBy(desc(articles.publishedAt)).limit(Math.min(Math.max(limit, 1), 100));
+}
+
+export async function findPublishedArticle(slug: string, language: "en" | "es" = "en") {
+  const [article] = await getDb().select().from(articles).where(and(eq(articles.slug, slug), eq(articles.language, language), eq(articles.status, "published"))).limit(1);
+  return article ?? null;
+}
+
+export async function enqueueJob(input: { id: string; idempotencyKey: string; type: "ingest" | "deduplicate" | "analyze" | "verify" | "translate" | "publish" | "distribute"; payload: unknown; maxAttempts?: number }, now = new Date()) {
+  return getDb().insert(jobs).values({ id: input.id, idempotencyKey: input.idempotencyKey, type: input.type, payload: JSON.stringify(input.payload), maxAttempts: input.maxAttempts ?? 5, runAfter: now, createdAt: now, updatedAt: now }).onConflictDoNothing({ target: jobs.idempotencyKey }).returning();
+}
+
+export async function listRunnableJobs(now = new Date(), limit = 25) {
+  return getDb().select().from(jobs).where(and(or(eq(jobs.status, "queued"), eq(jobs.status, "retrying")), lte(jobs.runAfter, now), or(isNull(jobs.lockedUntil), lte(jobs.lockedUntil, now)))).orderBy(asc(jobs.runAfter)).limit(Math.min(Math.max(limit, 1), 100));
+}
+
+export async function recordUsage(input: { id: string; service: string; operation: string; units: number; costMicros: number }, now = new Date()) {
+  if (input.costMicros < 0 || input.units < 0) throw new RangeError("usage values cannot be negative");
+  return getDb().insert(usageLedger).values({ ...input, occurredAt: now }).returning();
+}
+
+export async function dailySpend(since: Date) {
+  const rows = await getDb().select({ costMicros: usageLedger.costMicros }).from(usageLedger).where(gte(usageLedger.occurredAt, since));
+  return rows.reduce((total, row) => total + row.costMicros, 0);
+}
