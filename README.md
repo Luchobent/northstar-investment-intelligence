@@ -2,6 +2,8 @@
 
 Northstar is an evidence-led investment newspaper for the United States. It turns primary sources, company filings and market data into concise executive briefings while keeping every material claim traceable.
 
+![Northstar Investment Intelligence product preview](public/og.png)
+
 > Status: complete portfolio MVP, deployed privately. External publication remains intentionally blocked until identity, legal and production-data prerequisites are supplied.
 
 ## Product principles
@@ -97,5 +99,7 @@ npm run db:generate
 - Day 7: production hardening, demonstration video, GitHub and LinkedIn launch.
 
 Launch materials are in `docs/DEMO_SCRIPT.md`, `docs/LINKEDIN_DRAFT.md` and `docs/LAUNCH_PLAN.md`. The `/pricing` route contains a commercial hypothesis only; no checkout or promise of availability is active.
+
+The exact owner-only steps for GitHub, identity, providers and public launch are kept in `docs/OWNER_CHECKLIST.md`. The repository intentionally uses a no-license notice: the code is visible for portfolio evaluation, but reuse is not granted automatically.
 
 For a recruiter or technical interviewer, start with `/case-study`, then open the protected `/evaluations` and `/operations` surfaces. Architectural decisions, threat analysis and concise interview answers are documented in `docs/ARCHITECTURE_DECISIONS.md`, `docs/THREAT_MODEL.md` and `docs/INTERVIEW_BRIEF.md`.

@@ -1,7 +1,8 @@
 {
-  "name": "site-creator-vinext-starter",
-  "version": "0.1.0",
+  "name": "northstar-investment-intelligence",
+  "version": "1.0.0",
   "private": true,
+  "description": "Evidence-led, AI-assisted investment newspaper for the United States.",
   "engines": {
     "node": ">=22.13.0"
   },
