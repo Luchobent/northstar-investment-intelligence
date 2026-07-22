@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gte, isNull, lte, or } from "drizzle-orm";
 import { getDb } from "../../db";
-import { articleVersions, articles, editorActions, ingestionRuns, jobs, usageLedger, watchlistItems } from "../../db/schema";
+import { articleVersions, articles, deliveries, editorActions, ingestionRuns, jobs, usageLedger, watchlistItems } from "../../db/schema";
 
 export interface ArticleDraftInput {
   id: string; slug: string; language: "en" | "es"; section: "markets" | "companies" | "macro" | "crypto" | "miami";
@@ -53,6 +53,21 @@ export async function getArticleForReview(articleId: string) {
   const versions = await getDb().select().from(articleVersions).where(eq(articleVersions.articleId, articleId)).orderBy(desc(articleVersions.version)).limit(20);
   const actions = await getDb().select().from(editorActions).where(eq(editorActions.articleId, articleId)).orderBy(desc(editorActions.createdAt)).limit(50);
   return { article, versions, actions };
+}
+
+export async function getOperationsSnapshot(now = new Date()) {
+  const db = getDb(); const since = new Date(now.getTime() - 24 * 60 * 60_000);
+  const [recentJobs, recentRuns, recentUsage, recentDeliveries] = await Promise.all([
+    db.select().from(jobs).orderBy(desc(jobs.updatedAt)).limit(200),
+    db.select().from(ingestionRuns).where(gte(ingestionRuns.startedAt, since)).orderBy(desc(ingestionRuns.startedAt)).limit(100),
+    db.select().from(usageLedger).where(gte(usageLedger.occurredAt, since)).orderBy(desc(usageLedger.occurredAt)).limit(500),
+    db.select().from(deliveries).orderBy(desc(deliveries.createdAt)).limit(200),
+  ]);
+  const jobCounts = Object.fromEntries(["queued","running","retrying","completed","dead"].map((status)=>[status,recentJobs.filter((job)=>job.status===status).length]));
+  const spendMicros = recentUsage.reduce((sum,item)=>sum+item.costMicros,0);
+  const failedRuns = recentRuns.filter((run)=>run.status==="failed").length;
+  const sentDeliveries = recentDeliveries.filter((item)=>item.status==="sent").length;
+  return { generatedAt: now, jobCounts, spendMicros, failedRuns, runCount: recentRuns.length, sentDeliveries, deliveryCount: recentDeliveries.length, recentJobs: recentJobs.slice(0,12), recentRuns: recentRuns.slice(0,12) };
 }
 
 export async function recentIngestionRuns(limit = 20) {

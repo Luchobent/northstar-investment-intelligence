@@ -1,0 +1,4 @@
+import test from "node:test";import assert from "node:assert/strict";
+import { circuitDecision,recordCircuitFailure,recordCircuitSuccess } from "../lib/sources/circuit-breaker.ts";import { publicApiHeaders } from "../lib/api/response.ts";
+test("circuit opens after bounded failures and allows a cooldown probe",()=>{let state={failures:0,openedAt:null};for(let i=0;i<5;i++)state=recordCircuitFailure(state,1_000);assert.equal(circuitDecision(state,30_000).allowed,false);assert.deepEqual(circuitDecision(state,61_000),{allowed:true,probe:true});assert.deepEqual(recordCircuitSuccess(),{failures:0,openedAt:null});});
+test("public API headers expose correlation identifiers safely",()=>{const headers=publicApiHeaders("request-1");assert.equal(headers["X-Request-Id"],"request-1");assert.match(headers["Access-Control-Expose-Headers"],/X-Request-Id/);});

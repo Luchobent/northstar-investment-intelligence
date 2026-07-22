@@ -1,9 +1,11 @@
 import { getDemoArticle } from "../../../../../lib/editorial/demo-content";
+import { apiError, publicApiHeaders, requestId } from "../../../../../lib/api/response";
 
-export async function GET(_request: Request, { params }: { params: Promise<{ slug: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }) {
+  const id=requestId(request);
   const article = getDemoArticle((await params).slug);
-  if (!article) return Response.json({ error: { code: "ARTICLE_NOT_FOUND", message: "The requested article does not exist." } }, { status: 404 });
+  if (!article) return apiError("ARTICLE_NOT_FOUND","The requested article does not exist.",404,id);
   return Response.json({ data: article, meta: { edition: "US", mode: "demonstration" } }, {
-    headers: { "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600", "X-Content-Type-Options": "nosniff", "Access-Control-Allow-Origin": "*" },
+    headers: publicApiHeaders(id,{ "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600" }),
   });
 }

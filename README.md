@@ -97,3 +97,5 @@ npm run db:generate
 - Day 7: production hardening, demonstration video, GitHub and LinkedIn launch.
 
 Launch materials are in `docs/DEMO_SCRIPT.md`, `docs/LINKEDIN_DRAFT.md` and `docs/LAUNCH_PLAN.md`. The `/pricing` route contains a commercial hypothesis only; no checkout or promise of availability is active.
+
+For a recruiter or technical interviewer, start with `/case-study`, then open the protected `/evaluations` and `/operations` surfaces. Architectural decisions, threat analysis and concise interview answers are documented in `docs/ARCHITECTURE_DECISIONS.md`, `docs/THREAT_MODEL.md` and `docs/INTERVIEW_BRIEF.md`.

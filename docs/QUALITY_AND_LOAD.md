@@ -18,7 +18,7 @@ The capacity helper converts public request rate and cache hit rate into expecte
 
 ## Smoke load script
 
-`node scripts/load-smoke.mjs BASE_URL 100 10` sends bounded concurrent requests to the health endpoint and reports failures plus p50, p95 and maximum latency. Run it only against an environment you own and within its access policy.
+`node scripts/load-smoke.mjs BASE_URL 100 10 750` sends bounded concurrent traffic across health, article collection, article detail and RSS. It reports per-route failures, total failure rate, p50, p95, maximum latency and fails when errors occur or the p95 target is exceeded. Run it only against an environment you own and within its access policy.
 
 ### Local baseline — July 22, 2026
 

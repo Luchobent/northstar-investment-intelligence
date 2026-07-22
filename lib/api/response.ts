@@ -1,0 +1,3 @@
+export function requestId(request:Request){const supplied=request.headers.get("x-request-id");return supplied&&/^[A-Za-z0-9._:-]{1,80}$/.test(supplied)?supplied:crypto.randomUUID();}
+export function publicApiHeaders(id:string,extra:Record<string,string>={}){return {"X-Request-Id":id,"X-Content-Type-Options":"nosniff","Access-Control-Allow-Origin":"*","Access-Control-Expose-Headers":"ETag, X-Request-Id",...extra};}
+export function apiError(code:string,message:string,status:number,id:string){return Response.json({error:{code,message,requestId:id}},{status,headers:publicApiHeaders(id,{"Cache-Control":"no-store"})});}
