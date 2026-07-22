@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gte, isNull, lte, or } from "drizzle-orm";
 import { getDb } from "../../db";
-import { articles, jobs, usageLedger } from "../../db/schema";
+import { articles, editorActions, ingestionRuns, jobs, usageLedger } from "../../db/schema";
 
 export interface ArticleDraftInput {
   id: string; slug: string; language: "en" | "es"; section: "markets" | "companies" | "macro" | "crypto" | "miami";
@@ -41,4 +41,25 @@ export async function recordUsage(input: { id: string; service: string; operatio
 export async function dailySpend(since: Date) {
   const rows = await getDb().select({ costMicros: usageLedger.costMicros }).from(usageLedger).where(gte(usageLedger.occurredAt, since));
   return rows.reduce((total, row) => total + row.costMicros, 0);
+}
+
+export async function listEditorialQueue(limit = 50) {
+  return getDb().select().from(articles).where(or(eq(articles.status, "draft"), eq(articles.status, "review"), eq(articles.status, "approved"))).orderBy(desc(articles.updatedAt)).limit(Math.min(Math.max(limit, 1), 100));
+}
+
+export async function recentIngestionRuns(limit = 20) {
+  return getDb().select().from(ingestionRuns).orderBy(desc(ingestionRuns.startedAt)).limit(Math.min(Math.max(limit, 1), 100));
+}
+
+export async function transitionArticle(input: { articleId: string; actorEmail: string; actionId: string; action: "request_review" | "approve" | "reject" | "publish" | "correct"; note?: string }, now = new Date()) {
+  const [current] = await getDb().select({ status: articles.status }).from(articles).where(eq(articles.id, input.articleId)).limit(1);
+  if (!current) throw new Error("Article not found");
+  const nextStatus = ({ request_review: "review", approve: "approved", reject: "rejected", publish: "published", correct: "review" } as const)[input.action];
+  const allowed: Record<string, string[]> = { draft: ["review", "rejected"], review: ["approved", "rejected"], approved: ["published", "review"], published: ["review"], rejected: ["review"] };
+  if (!allowed[current.status]?.includes(nextStatus)) throw new Error(`Invalid article transition: ${current.status} -> ${nextStatus}`);
+  const db = getDb();
+  return db.batch([
+    db.update(articles).set({ status: nextStatus, reviewedBy: input.actorEmail, updatedAt: now, publishedAt: nextStatus === "published" ? now : undefined }).where(eq(articles.id, input.articleId)),
+    db.insert(editorActions).values({ id: input.actionId, articleId: input.articleId, actorEmail: input.actorEmail, action: input.action, note: input.note, createdAt: now }),
+  ]);
 }

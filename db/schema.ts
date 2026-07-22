@@ -88,3 +88,40 @@ export const usageLedger = sqliteTable("usage_ledger", {
   costMicros: integer("cost_micros").notNull().default(0),
   occurredAt: integer("occurred_at", { mode: "timestamp_ms" }).notNull(),
 }, (table) => [index("usage_ledger_time_idx").on(table.occurredAt)]);
+
+export const ingestionRuns = sqliteTable("ingestion_runs", {
+  id: text("id").primaryKey(),
+  sourceId: text("source_id").notNull(),
+  windowKey: text("window_key").notNull(),
+  status: text("status", { enum: ["running", "completed", "partial", "failed", "skipped"] }).notNull(),
+  itemsSeen: integer("items_seen").notNull().default(0),
+  itemsCreated: integer("items_created").notNull().default(0),
+  durationMs: integer("duration_ms"),
+  errorCode: text("error_code"),
+  errorMessage: text("error_message"),
+  startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull(),
+  finishedAt: integer("finished_at", { mode: "timestamp_ms" }),
+}, (table) => [uniqueIndex("ingestion_runs_source_window_unique").on(table.sourceId, table.windowKey), index("ingestion_runs_status_idx").on(table.status, table.startedAt)]);
+
+export const editorActions = sqliteTable("editor_actions", {
+  id: text("id").primaryKey(),
+  articleId: text("article_id").notNull().references(() => articles.id),
+  actorEmail: text("actor_email").notNull(),
+  action: text("action", { enum: ["request_review", "approve", "reject", "publish", "correct"] }).notNull(),
+  note: text("note"),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+}, (table) => [index("editor_actions_article_idx").on(table.articleId, table.createdAt)]);
+
+export const deliveries = sqliteTable("deliveries", {
+  id: text("id").primaryKey(),
+  articleId: text("article_id").notNull().references(() => articles.id),
+  channel: text("channel", { enum: ["web", "email", "linkedin", "rss"] }).notNull(),
+  recipientKey: text("recipient_key").notNull(),
+  idempotencyKey: text("idempotency_key").notNull(),
+  status: text("status", { enum: ["queued", "sending", "sent", "failed", "suppressed"] }).notNull().default("queued"),
+  providerMessageId: text("provider_message_id"),
+  attempts: integer("attempts").notNull().default(0),
+  lastError: text("last_error"),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  sentAt: integer("sent_at", { mode: "timestamp_ms" }),
+}, (table) => [uniqueIndex("deliveries_idempotency_unique").on(table.idempotencyKey), index("deliveries_status_idx").on(table.status, table.createdAt)]);

@@ -39,6 +39,12 @@ Scaling decisions are triggered by measured queue depth, processing latency, dat
 5. Reconcile the usage ledger and distribution log.
 6. Record root cause and add a regression test.
 
+## Scheduler
+
+The Worker exposes a scheduled-event handler that calculates deterministic time windows and inserts jobs with `INSERT OR IGNORE`. Repeated cron delivery therefore creates at most one ingestion job per source and window. SEC ingestion is skipped until `SEC_CONTACT_IDENTITY` is configured with a real monitored email address; other approved sources continue normally.
+
+Cron activation belongs to the hosting control plane. The code is safe to receive overlapping schedule events, but a production schedule must be enabled and verified separately in the deployment environment.
+
 ## Data and licensing
 
 Official public sources may still impose access, attribution and rate-limit requirements. Real-time market data and redistribution usually require a licensed provider. Demonstration values must be labeled illustrative or delayed until contracts and entitlements are in place.
