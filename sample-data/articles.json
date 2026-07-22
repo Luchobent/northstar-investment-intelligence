@@ -1,0 +1,6 @@
+{
+  "notice": "Synthetic demonstration data. Not current market information or investment advice.",
+  "articles": [
+    { "id": "sample-001", "slug": "sample-evidence-led-brief", "section": "macro", "language": "en", "status": "review", "signal": "neutral", "confidence": 82, "title": "Sample evidence-led US market briefing", "sources": ["https://www.federalreserve.gov/", "https://www.bls.gov/"] }
+  ]
+}

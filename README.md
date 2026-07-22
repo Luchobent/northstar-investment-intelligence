@@ -76,6 +76,8 @@ npm run dev
 
 The protected editorial control room is available at `/editor` through Sign in with ChatGPT. Public article APIs are under `/api/v1/articles`; editorial write endpoints always verify identity server-side.
 
+The review workspace supports attributed state transitions and corrections with immutable prior versions. API pagination and filtering are documented in `docs/API.md`. A sanitized example payload is available in `sample-data/articles.json`.
+
 Copy `.env.example` to a local `.env` only when testing source connectors. Replace the placeholder SEC identity with a real monitored contact address before enabling EDGAR ingestion.
 
 Generate database migrations after schema changes:

@@ -47,6 +47,14 @@ export async function listEditorialQueue(limit = 50) {
   return getDb().select().from(articles).where(or(eq(articles.status, "draft"), eq(articles.status, "review"), eq(articles.status, "approved"))).orderBy(desc(articles.updatedAt)).limit(Math.min(Math.max(limit, 1), 100));
 }
 
+export async function getArticleForReview(articleId: string) {
+  const [article] = await getDb().select().from(articles).where(eq(articles.id, articleId)).limit(1);
+  if (!article) return null;
+  const versions = await getDb().select().from(articleVersions).where(eq(articleVersions.articleId, articleId)).orderBy(desc(articleVersions.version)).limit(20);
+  const actions = await getDb().select().from(editorActions).where(eq(editorActions.articleId, articleId)).orderBy(desc(editorActions.createdAt)).limit(50);
+  return { article, versions, actions };
+}
+
 export async function recentIngestionRuns(limit = 20) {
   return getDb().select().from(ingestionRuns).orderBy(desc(ingestionRuns.startedAt)).limit(Math.min(Math.max(limit, 1), 100));
 }
