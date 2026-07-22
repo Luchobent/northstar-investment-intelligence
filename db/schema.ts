@@ -125,3 +125,16 @@ export const deliveries = sqliteTable("deliveries", {
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
   sentAt: integer("sent_at", { mode: "timestamp_ms" }),
 }, (table) => [uniqueIndex("deliveries_idempotency_unique").on(table.idempotencyKey), index("deliveries_status_idx").on(table.status, table.createdAt)]);
+
+export const watchlistItems = sqliteTable("watchlist_items", {
+  id: text("id").primaryKey(),
+  ownerEmail: text("owner_email").notNull(),
+  symbol: text("symbol").notNull(),
+  assetType: text("asset_type", { enum: ["equity", "etf", "crypto", "rate", "real_estate"] }).notNull(),
+  thesis: text("thesis"),
+  alertAbove: integer("alert_above_micros"),
+  alertBelow: integer("alert_below_micros"),
+  active: integer("active", { mode: "boolean" }).notNull().default(true),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+}, (table) => [uniqueIndex("watchlist_owner_symbol_unique").on(table.ownerEmail, table.symbol), index("watchlist_owner_idx").on(table.ownerEmail, table.active)]);

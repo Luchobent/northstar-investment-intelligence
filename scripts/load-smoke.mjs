@@ -1,0 +1,5 @@
+const baseUrl = process.argv[2]; const total = Number(process.argv[3] ?? 100); const concurrency = Number(process.argv[4] ?? 10);
+if (!baseUrl || !Number.isInteger(total) || !Number.isInteger(concurrency) || total < 1 || concurrency < 1) { console.error("Usage: node scripts/load-smoke.mjs BASE_URL [TOTAL=100] [CONCURRENCY=10]"); process.exit(2); }
+const timings = []; let failures = 0; let cursor = 0;
+async function worker() { while (cursor < total) { cursor++; const start = performance.now(); try { const response = await fetch(new URL("/api/health", baseUrl)); if (!response.ok) failures++; } catch { failures++; } timings.push(performance.now() - start); } }
+await Promise.all(Array.from({ length: Math.min(concurrency, total) }, worker)); timings.sort((a,b) => a-b); const percentile = (p) => timings[Math.min(timings.length - 1, Math.floor(timings.length * p))]; console.log(JSON.stringify({ total, concurrency, failures, p50Ms: Math.round(percentile(.5)), p95Ms: Math.round(percentile(.95)), maxMs: Math.round(timings.at(-1)) }, null, 2)); if (failures) process.exit(1);

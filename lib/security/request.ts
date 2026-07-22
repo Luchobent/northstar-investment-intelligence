@@ -1,0 +1,3 @@
+export function isSameOriginWrite(requestUrl: string, origin: string | null) { if (!origin) return true; try { return new URL(origin).origin === new URL(requestUrl).origin; } catch { return false; } }
+export function sanitizeEditorialNote(value: unknown, maximum = 2_000) { if (typeof value !== "string") return undefined; return value.normalize("NFKC").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim().slice(0, maximum) || undefined; }
+export function safeCsvCell(value: string) { const normalized = value.replace(/\r?\n/g, " "); return /^[=+\-@]/.test(normalized) ? `'${normalized}` : normalized; }

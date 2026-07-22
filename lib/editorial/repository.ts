@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gte, isNull, lte, or } from "drizzle-orm";
 import { getDb } from "../../db";
-import { articles, editorActions, ingestionRuns, jobs, usageLedger } from "../../db/schema";
+import { articles, editorActions, ingestionRuns, jobs, usageLedger, watchlistItems } from "../../db/schema";
 
 export interface ArticleDraftInput {
   id: string; slug: string; language: "en" | "es"; section: "markets" | "companies" | "macro" | "crypto" | "miami";
@@ -62,4 +62,19 @@ export async function transitionArticle(input: { articleId: string; actorEmail: 
     db.update(articles).set({ status: nextStatus, reviewedBy: input.actorEmail, updatedAt: now, publishedAt: nextStatus === "published" ? now : undefined }).where(eq(articles.id, input.articleId)),
     db.insert(editorActions).values({ id: input.actionId, articleId: input.articleId, actorEmail: input.actorEmail, action: input.action, note: input.note, createdAt: now }),
   ]);
+}
+
+export async function listWatchlist(ownerEmail: string) {
+  return getDb().select().from(watchlistItems).where(and(eq(watchlistItems.ownerEmail, ownerEmail), eq(watchlistItems.active, true))).orderBy(asc(watchlistItems.symbol));
+}
+
+export async function upsertWatchlistItem(input: { id: string; ownerEmail: string; symbol: string; assetType: "equity" | "etf" | "crypto" | "rate" | "real_estate"; thesis?: string; alertAbove?: number; alertBelow?: number }, now = new Date()) {
+  const symbol = input.symbol.trim().toUpperCase();
+  if (!/^[A-Z0-9.:-]{1,20}$/.test(symbol)) throw new Error("Invalid symbol");
+  if (input.alertAbove !== undefined && input.alertBelow !== undefined && input.alertAbove <= input.alertBelow) throw new Error("Upper alert must exceed lower alert");
+  return getDb().insert(watchlistItems).values({ ...input, symbol, thesis: input.thesis?.slice(0, 500), alertAbove: input.alertAbove, alertBelow: input.alertBelow, createdAt: now, updatedAt: now }).onConflictDoUpdate({ target: [watchlistItems.ownerEmail, watchlistItems.symbol], set: { assetType: input.assetType, thesis: input.thesis?.slice(0, 500), alertAbove: input.alertAbove, alertBelow: input.alertBelow, active: true, updatedAt: now } }).returning();
+}
+
+export async function removeWatchlistItem(id: string, ownerEmail: string, now = new Date()) {
+  return getDb().update(watchlistItems).set({ active: false, updatedAt: now }).where(and(eq(watchlistItems.id, id), eq(watchlistItems.ownerEmail, ownerEmail))).returning();
 }

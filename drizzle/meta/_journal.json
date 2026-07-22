@@ -15,6 +15,13 @@
       "when": 1784736566972,
       "tag": "0001_hard_invisible_woman",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1784737607987,
+      "tag": "0002_foamy_whirlwind",
+      "breakpoints": true
     }
   ]
 }

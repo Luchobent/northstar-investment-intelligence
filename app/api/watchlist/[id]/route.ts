@@ -1,0 +1,3 @@
+import { getChatGPTUser } from "../../../chatgpt-auth";
+import { removeWatchlistItem } from "../../../../lib/editorial/repository";
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) { const user = await getChatGPTUser(); if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 }); const origin = request.headers.get("origin"); if (origin && new URL(origin).host !== new URL(request.url).host) return Response.json({ error: "Invalid origin" }, { status: 403 }); const rows = await removeWatchlistItem((await params).id, user.email); return rows.length ? Response.json({ data: { removed: true } }) : Response.json({ error: "Not found" }, { status: 404 }); }
