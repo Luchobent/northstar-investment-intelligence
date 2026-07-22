@@ -2,7 +2,7 @@
 
 Northstar is an evidence-led investment newspaper for the United States. It turns primary sources, company filings and market data into concise executive briefings while keeping every material claim traceable.
 
-> Status: seven-day product sprint. The public-facing experience is implemented; editorial persistence and automation are being added incrementally.
+> Status: complete portfolio MVP, deployed privately. External publication remains intentionally blocked until identity, legal and production-data prerequisites are supplied.
 
 ## Product principles
 
@@ -54,6 +54,10 @@ The website never waits for a live AI request. Published articles are served fro
 - `scenarios`: bull, base and bear cases with explicit probabilities.
 - `jobs`: resumable background workflow state.
 - `usage_ledger`: cost and capacity accounting.
+- `article_versions`: immutable correction snapshots with actor, reason and timestamp.
+- `watchlist_items`: identity-owned investor monitoring preferences.
+
+The product also exposes authenticated safe CSV export, a bilingual edition, RSS and read-only article APIs. Formula-like CSV values are neutralized before spreadsheet download.
 
 ## Publication policy
 
@@ -80,7 +84,7 @@ Generate database migrations after schema changes:
 npm run db:generate
 ```
 
-## Seven-day roadmap
+## Sprint outcome
 
 - Day 1: product direction, premium editorial interface and private deployment.
 - Day 2: durable schema, evidence model, queue invariants and article pages.
@@ -89,3 +93,5 @@ npm run db:generate
 - Day 5: watchlists, scenario engine, bilingual output and alerts.
 - Day 6: scheduled briefing, newsletter and operational dashboard.
 - Day 7: production hardening, demonstration video, GitHub and LinkedIn launch.
+
+Launch materials are in `docs/DEMO_SCRIPT.md`, `docs/LINKEDIN_DRAFT.md` and `docs/LAUNCH_PLAN.md`. The `/pricing` route contains a commercial hypothesis only; no checkout or promise of availability is active.

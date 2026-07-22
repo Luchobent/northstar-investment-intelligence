@@ -138,3 +138,15 @@ export const watchlistItems = sqliteTable("watchlist_items", {
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
 }, (table) => [uniqueIndex("watchlist_owner_symbol_unique").on(table.ownerEmail, table.symbol), index("watchlist_owner_idx").on(table.ownerEmail, table.active)]);
+
+export const articleVersions = sqliteTable("article_versions", {
+  id: text("id").primaryKey(),
+  articleId: text("article_id").notNull().references(() => articles.id),
+  version: integer("version").notNull(),
+  title: text("title").notNull(),
+  dek: text("dek").notNull(),
+  body: text("body").notNull(),
+  reason: text("reason").notNull(),
+  actorEmail: text("actor_email").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+}, (table) => [uniqueIndex("article_versions_article_version_unique").on(table.articleId, table.version), index("article_versions_article_idx").on(table.articleId, table.createdAt)]);

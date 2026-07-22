@@ -22,6 +22,13 @@
       "when": 1784737607987,
       "tag": "0002_foamy_whirlwind",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1784738287065,
+      "tag": "0003_omniscient_the_fallen",
+      "breakpoints": true
     }
   ]
 }

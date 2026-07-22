@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gte, isNull, lte, or } from "drizzle-orm";
 import { getDb } from "../../db";
-import { articles, editorActions, ingestionRuns, jobs, usageLedger, watchlistItems } from "../../db/schema";
+import { articleVersions, articles, editorActions, ingestionRuns, jobs, usageLedger, watchlistItems } from "../../db/schema";
 
 export interface ArticleDraftInput {
   id: string; slug: string; language: "en" | "es"; section: "markets" | "companies" | "macro" | "crypto" | "miami";
@@ -77,4 +77,21 @@ export async function upsertWatchlistItem(input: { id: string; ownerEmail: strin
 
 export async function removeWatchlistItem(id: string, ownerEmail: string, now = new Date()) {
   return getDb().update(watchlistItems).set({ active: false, updatedAt: now }).where(and(eq(watchlistItems.id, id), eq(watchlistItems.ownerEmail, ownerEmail))).returning();
+}
+
+export async function listArticlesForExport(limit = 5_000) {
+  return getDb().select().from(articles).orderBy(desc(articles.updatedAt)).limit(Math.min(Math.max(limit, 1), 5_000));
+}
+
+export async function correctArticle(input: { articleId: string; actorEmail: string; versionId: string; actionId: string; title: string; dek: string; body: string; reason: string }, now = new Date()) {
+  const db = getDb();
+  const [current] = await db.select().from(articles).where(eq(articles.id, input.articleId)).limit(1);
+  if (!current) throw new Error("Article not found");
+  const versions = await db.select({ version: articleVersions.version }).from(articleVersions).where(eq(articleVersions.articleId, input.articleId)).orderBy(desc(articleVersions.version)).limit(1);
+  const version = (versions[0]?.version ?? 0) + 1;
+  return db.batch([
+    db.insert(articleVersions).values({ id: input.versionId, articleId: input.articleId, version, title: current.title, dek: current.dek, body: current.body, reason: input.reason.slice(0, 2_000), actorEmail: input.actorEmail, createdAt: now }),
+    db.update(articles).set({ title: input.title.slice(0, 120), dek: input.dek.slice(0, 260), body: input.body, status: "review", reviewedBy: input.actorEmail, updatedAt: now }).where(eq(articles.id, input.articleId)),
+    db.insert(editorActions).values({ id: input.actionId, articleId: input.articleId, actorEmail: input.actorEmail, action: "correct", note: input.reason.slice(0, 2_000), createdAt: now }),
+  ]);
 }
