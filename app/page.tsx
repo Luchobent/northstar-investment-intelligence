@@ -17,6 +17,7 @@ const tape = [
 export default function Home() {
   const [filter, setFilter] = useState("All");
   const [saved, setSaved] = useState<string[]>([]);
+  const [briefingMessage, setBriefingMessage] = useState("");
   const visible = useMemo(() => filter === "All" ? stories : stories.filter((story) => story.tag.includes(filter.toUpperCase())), [filter]);
   const selectSection = (section: string) => {
     const mapped = section === "Companies" ? "Equities" : section === "Today" || section === "Markets" ? "All" : section;
@@ -73,7 +74,7 @@ export default function Home() {
           <div className="scenarioCards">{[["BULL", "25%", "Growth reaccelerates", "+12–16%", "green"], ["BASE", "55%", "Soft landing holds", "+4–7%", "blue"], ["BEAR", "20%", "Inflation returns", "−10–14%", "red"]].map(([label, chance, title, impact, color]) => <div className={`scenarioCard ${color}`} key={label}><div><span>{label} CASE</span><b>{chance}</b></div><h4>{title}</h4><small>12-MONTH EQUITY RANGE</small><strong>{impact}</strong><div className="miniBars"><i/><i/><i/><i/><i/></div></div>)}</div>
         </section>
 
-        <section className="newsletter"><div><span>THE NORTHSTAR BRIEF</span><h2>Clarity before the opening bell.</h2><p>One concise, sourced investment briefing. Weekdays at 7:00 ET.</p></div><form onSubmit={(e) => e.preventDefault()}><input id="newsletter-email" type="email" aria-label="Email address" placeholder="you@company.com"/><button>Join the briefing</button><small>Free for early members. No noise, ever.</small></form></section>
+        <section className="newsletter"><div><span>THE NORTHSTAR BRIEF</span><h2>Clarity before the opening bell.</h2><p>One concise, sourced investment briefing. Weekdays at 7:00 ET.</p></div><form onSubmit={(event) => { event.preventDefault(); setBriefingMessage("Preview confirmed. Email collection stays disabled until consent and delivery infrastructure are connected."); }}><input id="newsletter-email" type="email" required aria-label="Email address" placeholder="you@company.com"/><button>Join the briefing</button><small aria-live="polite">{briefingMessage || "Free for early members. No noise, ever."}</small></form></section>
       </div>
       <footer><a className="brand" href="#top"><b>NORTHSTAR</b></a><p>Independent intelligence. Every claim traceable.</p><div><Link href="/case-study">Case study</Link><Link href="/transparency">AI transparency</Link><Link href="/pricing">Pricing</Link><Link href="/methodology">Methodology</Link><Link href="/methodology#disclosures">Disclosures</Link></div></footer>
     </main>

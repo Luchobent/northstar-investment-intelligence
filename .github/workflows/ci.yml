@@ -17,4 +17,5 @@ jobs:
       - run: npm test
       - run: npm run preflight
       - run: npx tsc --noEmit --incremental false
+      - run: npm run lint
       - run: npm run build
