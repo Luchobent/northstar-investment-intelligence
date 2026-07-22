@@ -1,98 +1,87 @@
-# vinext-starter
+# Northstar Investment Intelligence
 
-A clean full-stack starter running on
-[vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and
-Drizzle support.
+Northstar is an evidence-led investment newspaper for the United States. It turns primary sources, company filings and market data into concise executive briefings while keeping every material claim traceable.
 
-## Prerequisites
+> Status: seven-day product sprint. The public-facing experience is implemented; editorial persistence and automation are being added incrementally.
 
-- Node.js `>=22.13.0`
+## Product principles
 
-## Quick Start
+1. Evidence before opinion: material claims link to their source and retrieval time.
+2. Deterministic numbers: language models explain calculations; they do not invent them.
+3. Human publication gate: AI drafts, a human approves.
+4. Graceful degradation: the last verified edition remains available when upstream services fail.
+5. Bounded cost: every external operation is metered against a daily budget.
+6. Idempotent workflows: retries never create duplicate articles or distributions.
+
+## Initial coverage
+
+- US equities and SEC filings
+- Federal Reserve, Treasury, BLS and BEA macroeconomic releases
+- US rates, dollar, commodities and major crypto assets
+- Miami and Florida real estate as a specialist vertical
+- English-first publishing, with an optional Spanish edition for US Hispanic investors
+
+## Architecture
+
+```text
+Official sources / filings / licensed feeds
+                │
+                ▼
+        Ingestion + hashing
+                │
+                ▼
+       Deduplication + queue
+                │
+       ┌────────┼────────┐
+       ▼        ▼        ▼
+    Analyze   Verify   Translate
+       └────────┼────────┘
+                ▼
+        Human review gate
+                │
+                ▼
+     Publish → cache → distribute
+```
+
+The website never waits for a live AI request. Published articles are served from durable storage and cache. Background jobs use leases, idempotency keys, exponential backoff and a dead-letter state.
+
+## Data model
+
+- `sources`: provenance and trust policy for each publisher or official agency.
+- `source_items`: immutable ingested material, deduplicated by content hash.
+- `articles`: multilingual editorial output, model provenance and cost.
+- `article_evidence`: claim-to-source traceability.
+- `scenarios`: bull, base and bear cases with explicit probabilities.
+- `jobs`: resumable background workflow state.
+- `usage_ledger`: cost and capacity accounting.
+
+## Publication policy
+
+An article cannot be published unless it has at least two independent sources, at least one primary or official source, confidence of 70 or higher, zero unresolved material claims and explicit human approval.
+
+Northstar provides educational information, not individualized investment advice. Market prices shown in the demonstration may be delayed or illustrative until a licensed data provider is connected.
+
+## Local development
+
+Requires Node.js 22.13 or later.
 
 ```bash
 npm install
 npm run dev
-npm run build
 ```
 
-This starter does not use `wrangler.jsonc`.
+Generate database migrations after schema changes:
 
-## Included Shape
-
-- edit site code under `app/`
-- `.openai/hosting.json` declares optional Sites D1 and R2 bindings
-- `vite.config.ts` simulates declared bindings for local development
-- `db/schema.ts` starts intentionally empty
-- `examples/d1/` contains an optional D1 example surface
-- `drizzle.config.ts` supports local migration generation when needed
-
-## Workspace Auth Headers
-
-OpenAI workspace sites can read the current user's email from
-`oai-authenticated-user-email`.
-
-SIWC-authenticated workspace sites may also receive
-`oai-authenticated-user-full-name` when the user's SIWC profile has a non-empty
-`name` claim. The full-name value is percent-encoded UTF-8 and is accompanied by
-`oai-authenticated-user-full-name-encoding: percent-encoded-utf-8`.
-
-Treat the full name as optional and fall back to email when it is absent:
-
-```tsx
-import { headers } from "next/headers";
-
-export default async function Home() {
-  const requestHeaders = await headers();
-  const email = requestHeaders.get("oai-authenticated-user-email");
-  const encodedFullName = requestHeaders.get("oai-authenticated-user-full-name");
-  const fullName =
-    encodedFullName &&
-    requestHeaders.get("oai-authenticated-user-full-name-encoding") ===
-      "percent-encoded-utf-8"
-      ? decodeURIComponent(encodedFullName)
-      : null;
-
-  const displayName = fullName ?? email;
-  // ...
-}
+```bash
+npm run db:generate
 ```
 
-## Optional Dispatch-Owned ChatGPT Sign-In
+## Seven-day roadmap
 
-Import the ready-to-use helpers from `app/chatgpt-auth.ts` when the site needs
-optional or required ChatGPT sign-in:
-
-- Use `getChatGPTUser()` for optional signed-in UI.
-- Use `requireChatGPTUser(returnTo)` for server-rendered pages that should send
-  anonymous visitors through Sign in with ChatGPT.
-- Use `chatGPTSignInPath(returnTo)` and `chatGPTSignOutPath(returnTo)` for
-  browser links or actions.
-- Pass a same-origin relative `returnTo` path for the destination after sign-in
-  or sign-out. The helper validates and safely encodes it.
-- Mark protected pages with `export const dynamic = "force-dynamic"` because
-  they depend on per-request identity headers.
-
-Dispatch owns `/signin-with-chatgpt`, `/signout-with-chatgpt`, `/callback`, the
-OAuth cookies, and identity header injection. Do not implement app routes for
-those reserved paths. Routes that do not import and call the helper remain
-anonymous-compatible.
-
-SIWC establishes identity only; it does not prove workspace membership. Use the
-Sites hosting platform's access policy controls for workspace-wide restrictions,
-or enforce explicit server-side membership or allowlist checks.
-
-Use SIWC for account pages, user-specific dashboards, saved records, and write
-actions tied to the current ChatGPT user. Leave public content anonymous.
-
-## Useful Commands
-
-- `npm run dev`: start local development
-- `npm run build`: verify the vinext build output
-- `npm test`: build the starter and verify its rendered loading skeleton
-- `npm run db:generate`: generate Drizzle migrations after schema changes
-
-## Learn More
-
-- [vinext Documentation](https://github.com/cloudflare/vinext)
-- [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
+- Day 1: product direction, premium editorial interface and private deployment.
+- Day 2: durable schema, evidence model, queue invariants and article pages.
+- Day 3: source ingestion and deterministic deduplication.
+- Day 4: AI analysis, claim verification and editorial review room.
+- Day 5: watchlists, scenario engine, bilingual output and alerts.
+- Day 6: scheduled briefing, newsletter and operational dashboard.
+- Day 7: production hardening, demonstration video, GitHub and LinkedIn launch.

@@ -1,12 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import "./product.css";
 
 const stories = [
-  { tag: "MACRO", time: "8 min", title: "Rates stay higher for longer. Here is what the market is pricing now.", summary: "The gap between policy guidance and investor expectations is narrowing. We map the assets most exposed to the next two inflation prints.", signal: "Neutral", confidence: 82, sources: 6, tone: "amber" },
-  { tag: "EQUITIES", time: "6 min", title: "AI infrastructure enters its second investment cycle", summary: "Capital is moving from chips toward power, networking and cooling. Five indicators reveal where demand is becoming durable.", signal: "Constructive", confidence: 88, sources: 9, tone: "green" },
-  { tag: "MIAMI REAL ESTATE", time: "7 min", title: "Miami inventory is rising—but not evenly", summary: "Condo supply and single-family homes are telling different stories. Our neighborhood lens separates headline risk from local opportunity.", signal: "Selective", confidence: 76, sources: 7, tone: "blue" },
+  { slug: "rates-higher-for-longer", tag: "MACRO", time: "8 min", title: "Rates stay higher for longer. Here is what the market is pricing now.", summary: "The gap between policy guidance and investor expectations is narrowing. We map the assets most exposed to the next two inflation prints.", signal: "Neutral", confidence: 82, sources: 6, tone: "amber" },
+  { slug: "ai-infrastructure-second-cycle", tag: "EQUITIES", time: "6 min", title: "AI infrastructure enters its second investment cycle", summary: "Capital is moving from chips toward power, networking and cooling. Five indicators reveal where demand is becoming durable.", signal: "Constructive", confidence: 88, sources: 9, tone: "green" },
+  { slug: "miami-inventory-divergence", tag: "MIAMI REAL ESTATE", time: "7 min", title: "Miami inventory is rising—but not evenly", summary: "Condo supply and single-family homes are telling different stories. Our neighborhood lens separates headline risk from local opportunity.", signal: "Selective", confidence: 76, sources: 7, tone: "blue" },
 ];
 
 const tape = [
@@ -58,7 +59,7 @@ export default function Home() {
           <div className={`storyVisual ${story.tone}`}><span>{String(index + 1).padStart(2, "0")}</span><div className="chartLines"><i/><i/><i/><i/></div></div>
           <div className="storyBody"><div className="storyTag"><span>{story.tag}</span><span>{story.time} read</span></div><h3>{story.title}</h3><p>{story.summary}</p>
             <div className="evidence"><span>Signal <b>{story.signal}</b></span><span>Confidence <b>{story.confidence}%</b></span><span>Sources <b>{story.sources}</b></span></div>
-            <div className="storyFooter"><button>Read analysis →</button><button className={saved.includes(story.title) ? "saved" : "bookmark"} onClick={() => setSaved((current) => current.includes(story.title) ? current.filter((x) => x !== story.title) : [...current, story.title])}>{saved.includes(story.title) ? "Saved ✓" : "Save"}</button></div>
+            <div className="storyFooter"><Link href={`/article/${story.slug}`}>Read analysis →</Link><button className={saved.includes(story.title) ? "saved" : "bookmark"} onClick={() => setSaved((current) => current.includes(story.title) ? current.filter((x) => x !== story.title) : [...current, story.title])}>{saved.includes(story.title) ? "Saved ✓" : "Save"}</button></div>
           </div>
         </article>)}</section>
 
