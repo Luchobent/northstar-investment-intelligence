@@ -1,12 +1,16 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDemoArticle } from "../../../lib/editorial/demo-content";
 import "./article.css";
 
+export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{const article=getDemoArticle((await params).slug);if(!article)return {title:"Article not found · Northstar"};return {title:`${article.title} · Northstar`,description:article.dek,alternates:{canonical:`/article/${article.slug}`},openGraph:{title:article.title,description:article.dek,type:"article"}};}
+
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
   const article = getDemoArticle((await params).slug);
   if (!article) notFound();
-  return <main className="articlePage">
+  const structuredData={"@context":"https://schema.org","@type":"NewsArticle",headline:article.title,description:article.dek,inLanguage:"en-US",isAccessibleForFree:true,publisher:{"@type":"Organization",name:"Northstar Investment Intelligence"},citation:article.evidence.map((source)=>source.url),about:[article.section,"Investment research"],dateModified:"2026-07-22T00:00:00Z"};
+  return <main className="articlePage"><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(structuredData).replace(/</g,"\\u003c")}}/>
     <header className="articleHeader"><Link href="/" className="articleBrand">NORTHSTAR</Link><nav><Link href="/">Today</Link><a href="#evidence">Evidence</a><a href="#scenarios">Scenarios</a></nav><span>US EDITION</span></header>
     <article>
       <div className="articleKicker">{article.section} · NORTHSTAR RESEARCH</div><h1>{article.title}</h1><p className="articleDek">{article.dek}</p>

@@ -1,0 +1,3 @@
+import { demoArticles } from "../../lib/editorial/demo-content";
+const staticPaths=["/","/case-study","/es","/methodology","/pricing","/readiness","/tools/scenario-lab","/transparency"];
+export function GET(request:Request){const origin=new URL(request.url).origin;const paths=[...staticPaths,...demoArticles.map((article)=>`/article/${article.slug}`)];const entries=paths.map((path)=>`<url><loc>${origin}${path}</loc><lastmod>2026-07-22</lastmod></url>`).join("");return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${entries}</urlset>`,{headers:{"Content-Type":"application/xml; charset=utf-8","Cache-Control":"public, max-age=3600","X-Content-Type-Options":"nosniff"}})}
