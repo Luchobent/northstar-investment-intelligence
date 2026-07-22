@@ -5,11 +5,12 @@
 1. `/case-study` — product and architecture narrative.
 2. `/article/ai-infrastructure-second-cycle` — evidence-led reader experience.
 3. `/tools/scenario-lab` — transparent deterministic financial calculation.
-4. `/editor` — authenticated editorial workflow.
-5. `/evaluations` — reproducible AI quality and adversarial cases.
-6. `/operations` — jobs, sources, cost and delivery observability.
-7. `/transparency` — human/AI responsibility boundary.
-8. `/pricing` — commercial hypothesis without fake checkout.
+4. `/brief` — scalable watchlist-driven personal relevance layer.
+5. `/editor` — authenticated editorial workflow.
+6. `/evaluations` — reproducible AI quality and adversarial cases.
+7. `/operations` — jobs, sources, cost and delivery observability.
+8. `/transparency` — human/AI responsibility boundary.
+9. `/pricing` — commercial hypothesis without fake checkout.
 
 ## What to read
 
