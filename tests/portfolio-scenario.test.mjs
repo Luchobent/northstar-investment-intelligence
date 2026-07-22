@@ -1,0 +1,4 @@
+import test from "node:test";import assert from "node:assert/strict";import { evaluatePortfolioScenario,scenarioPresets } from "../lib/finance/scenario.ts";
+const allocation=[{asset:"US equities",weight:50},{asset:"Treasuries",weight:30},{asset:"Cash",weight:20}];
+test("portfolio scenario is a transparent weighted calculation",()=>{const shocks=[{asset:"US equities",returnPercent:10},{asset:"Treasuries",returnPercent:-5},{asset:"Cash",returnPercent:2}];const result=evaluatePortfolioScenario(allocation,shocks,100000);assert.equal(result.expectedReturnPercent,3.9);assert.equal(result.valueChange,3900);assert.equal(result.endingValue,103900);});
+test("portfolio calculation rejects incomplete or leveraged weights",()=>{assert.throws(()=>evaluatePortfolioScenario([{asset:"Cash",weight:99}],scenarioPresets.softLanding,100),/total 100/);assert.throws(()=>evaluatePortfolioScenario(allocation,[],100),/Missing shock/);});

@@ -27,7 +27,7 @@ export default function Home() {
         <a className="brand" href="#top"><b>NORTHSTAR</b><span>INTELLIGENCE FOR DECISIVE INVESTORS</span></a>
         <div className="headerActions"><button className="search">⌕</button><button className="subscribe">Start free briefing</button></div>
       </header>
-      <nav className="nav" aria-label="Sections">{["Today", "Markets", "Companies", "Macro", "Crypto", "Miami", "Watchlist"].map((item) => <a key={item} href={`#${item.toLowerCase()}`}>{item}</a>)}</nav>
+      <nav className="nav" aria-label="Sections">{["Today", "Markets", "Companies", "Macro", "Crypto", "Miami"].map((item) => <a key={item} href={`#${item.toLowerCase()}`}>{item}</a>)}<Link href="/watchlist">Watchlist</Link><Link href="/tools/scenario-lab">Scenario lab</Link></nav>
 
       <section className="ticker" aria-label="Market ticker">{tape.map(([name, value, move]) => <div key={name}><span>{name}</span><b>{value}</b><em className={move.includes("−") ? "down" : "up"}>{move}</em></div>)}</section>
 
@@ -70,7 +70,7 @@ export default function Home() {
 
         <section className="newsletter"><div><span>THE NORTHSTAR BRIEF</span><h2>Clarity before the opening bell.</h2><p>One concise, sourced investment briefing. Weekdays at 7:00 ET.</p></div><form onSubmit={(e) => e.preventDefault()}><input type="email" aria-label="Email address" placeholder="you@company.com"/><button>Join the briefing</button><small>Free for early members. No noise, ever.</small></form></section>
       </div>
-      <footer><a className="brand" href="#top"><b>NORTHSTAR</b></a><p>Independent intelligence. Every claim traceable.</p><div><Link href="/case-study">Case study</Link><Link href="/pricing">Pricing</Link><Link href="/methodology">Methodology</Link><Link href="/methodology#disclosures">Disclosures</Link><Link href="/methodology#architecture">Architecture</Link></div></footer>
+      <footer><a className="brand" href="#top"><b>NORTHSTAR</b></a><p>Independent intelligence. Every claim traceable.</p><div><Link href="/case-study">Case study</Link><Link href="/transparency">AI transparency</Link><Link href="/pricing">Pricing</Link><Link href="/methodology">Methodology</Link><Link href="/methodology#disclosures">Disclosures</Link></div></footer>
     </main>
   );
 }
