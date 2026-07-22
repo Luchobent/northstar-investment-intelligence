@@ -70,7 +70,7 @@ export default function Home() {
 
         <section className="newsletter"><div><span>THE NORTHSTAR BRIEF</span><h2>Clarity before the opening bell.</h2><p>One concise, sourced investment briefing. Weekdays at 7:00 ET.</p></div><form onSubmit={(e) => e.preventDefault()}><input type="email" aria-label="Email address" placeholder="you@company.com"/><button>Join the briefing</button><small>Free for early members. No noise, ever.</small></form></section>
       </div>
-      <footer><a className="brand" href="#top"><b>NORTHSTAR</b></a><p>Independent intelligence. Every claim traceable.</p><div><a href="#methodology">Methodology</a><a href="#disclosures">Disclosures</a><a href="#about">About</a></div></footer>
+      <footer><a className="brand" href="#top"><b>NORTHSTAR</b></a><p>Independent intelligence. Every claim traceable.</p><div><Link href="/methodology">Methodology</Link><Link href="/methodology#disclosures">Disclosures</Link><Link href="/methodology#architecture">Architecture</Link></div></footer>
     </main>
   );
 }
