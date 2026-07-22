@@ -8,6 +8,8 @@ The important part is not that AI can write an article. It is the system around 
 
 Built as a portfolio project for teams working at the intersection of AI, data, media, investing and immersive products in Miami.
 
-[Add repository link] · [Add private/live demo link]
+Repository: https://github.com/Luchobent/northstar-investment-intelligence
+
+Live demo: https://northstar-investment-brief.luchobent.chatgpt.site
 
 #AI #Automation #FinTech #InvestmentResearch #MiamiTech #BuildInPublic

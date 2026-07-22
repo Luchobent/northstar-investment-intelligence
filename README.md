@@ -4,7 +4,9 @@ Northstar is an evidence-led investment newspaper for the United States. It turn
 
 ![Northstar Investment Intelligence product preview](public/og.png)
 
-> Status: complete portfolio MVP, deployed privately. External publication remains intentionally blocked until identity, legal and production-data prerequisites are supplied.
+> Status: public portfolio MVP with protected identity-aware workspaces. Commercial production remains intentionally blocked until legal identity, licensed data and operational prerequisites are supplied.
+
+[Live portfolio demo](https://northstar-investment-brief.luchobent.chatgpt.site) · [GitHub repository](https://github.com/Luchobent/northstar-investment-intelligence)
 
 ## Product principles
 
