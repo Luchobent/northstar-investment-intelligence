@@ -20,7 +20,7 @@ export const demoArticles: DemoArticle[] = [
     evidence: [
       { name: "Federal Open Market Committee materials", organization: "Federal Reserve", url: "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm", type: "Official", retrieved: "Jul 22, 2026" },
       { name: "Consumer Price Index", organization: "U.S. Bureau of Labor Statistics", url: "https://www.bls.gov/cpi/", type: "Primary", retrieved: "Jul 22, 2026" },
-      { name: "Daily Treasury Par Yield Curve Rates", organization: "U.S. Department of the Treasury", url: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates", type: "Official", retrieved: "Jul 22, 2026" }
+      { name: "Daily Treasury Par Yield Curve Rates", organization: "U.S. Department of the Treasury", url: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve", type: "Official", retrieved: "Jul 22, 2026" }
     ],
     scenarios: [
       { kind: "Bull", probability: 25, thesis: "Disinflation resumes while employment remains stable.", trigger: "Two consecutive benign inflation releases." },
